@@ -105,7 +105,7 @@ channels that will have common messages suppressed in the mode line'."
 
 ;;* Bindings:
 
-(global-set-key (kbd "C-c i i") 'erc-login/ttybitnik)
+(global-set-key (kbd "C-c i i") 'erc-desktop-frame/ttybitnik)
 (global-set-key (kbd "C-c i d") 'erc-minimal-distraction/ttybitnik)
 
 ;;* Hooks:
