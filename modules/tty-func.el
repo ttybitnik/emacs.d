@@ -18,6 +18,7 @@
 (require 'tty-func-site-lisp)
 
 (require 'tty-func-async)
+(require 'tty-func-beframe)
 (require 'tty-func-corfu)
 (require 'tty-func-orderless)
 (require 'tty-func-sudo-edit)

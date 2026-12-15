@@ -46,6 +46,13 @@ channels that will have common messages suppressed in the mode line'."
                 (member item erc-priority-list/ttybitnik))
               (apply #'append erc-autojoin-channels-alist)))
 
+(defun erc-desktop-frame/ttybitnik ()
+  "Create a new frame named ERC and start ERC login."
+  (let ((frame (make-frame)))
+    (with-selected-frame frame
+      (set-frame-name "ERC")
+      (erc-login/ttybitnik))))
+
 ;;* Main:
 
 (setq erc-server "irc.libera.chat")
