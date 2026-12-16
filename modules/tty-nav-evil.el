@@ -164,7 +164,7 @@
   "d"   'dashboard-open
   "gg"  'gnus-desktop-frame/ttybitnik
   "hh"  'easy-hugo
-  "ii"  'erc-login/ttybitnik
+  "ii"  'erc-login-desktop-frame/ttybitnik
   "ib"  'erc-track-switch-buffer
   "id"  'erc-minimal-distraction/ttybitnik
   "xj"  'org-clock-goto
