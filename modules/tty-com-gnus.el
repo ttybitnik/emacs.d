@@ -22,6 +22,12 @@
 
 ;;* Functions:
 
+(defun gnus-desktop-frame/ttybitnik ()
+  "Open Gnus in a new frame and name it \"Gnus\"."
+  (interactive)
+  (gnus-other-frame)
+  (set-frame-name "Gnus"))
+
 ;;* Main:
 
 ;; (setq gnus-novice-user nil)

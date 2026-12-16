@@ -162,7 +162,7 @@
   "c"   'org-capture
   "t"   'org-attach
   "d"   'dashboard-open
-  "gg"  'gnus-other-frame
+  "gg"  'gnus-desktop-frame/ttybitnik
   "hh"  'easy-hugo
   "ii"  'erc-login/ttybitnik
   "ib"  'erc-track-switch-buffer
