@@ -13,6 +13,7 @@
 (require 'tty-misc-citar)
 (require 'tty-misc-dired)
 (require 'tty-misc-exec-path-from-shell)
+(require 'tty-misc-gptel)
 (require 'tty-misc-nov)
 (require 'tty-misc-olivetti)
 (require 'tty-misc-paredit)

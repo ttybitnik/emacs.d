@@ -174,6 +174,9 @@
   "ls"  'org-store-link
   "li"  'org-insert-link
   "ll"  'org-insert-last-stored-link
+  "gg"    'gptel
+  "gm"    'gptel-menu
+  "g RET" 'gptel-send
   ;; C-x
   "s"   'save-buffer
   "xs"  'save-some-buffers
@@ -195,7 +198,9 @@
   "hp"  'describe-package
   "hw"  'where-is
   "he"  'view-echo-area-messages
-  "hn"  'view-emacs-news)
+  "hn"    'view-emacs-news
+  :keymaps 'visual
+  "gr"    'gptel-rewrite)
 
 ;;; Bindings for `org-agenda-mode' as `evil-collection' doesn't provide any.
 ;; TODO: Maybe submit this upstream if there's interest.
@@ -287,6 +292,7 @@
 
 (add-hook 'git-commit-mode-hook 'evil-insert-state)
 (add-hook 'org-capture-mode-hook 'evil-insert-state)
+(add-hook 'gptel-mode-hook 'evil-insert-state)
 
 (advice-add 'evil-window-vsplit :after #'evil-window-vhsplit-and-follow/ttybitnik)
 (advice-add 'evil-window-split :after #'evil-window-vhsplit-and-follow/ttybitnik)
