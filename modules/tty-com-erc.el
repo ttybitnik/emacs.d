@@ -46,7 +46,7 @@ channels that will have common messages suppressed in the mode line'."
                 (member item erc-priority-list/ttybitnik))
               (apply #'append erc-autojoin-channels-alist)))
 
-(defun erc-desktop-frame/ttybitnik ()
+(defun erc-login-desktop-frame/ttybitnik ()
   "Create a new frame named ERC and start ERC login."
   (let ((frame (make-frame)))
     (with-selected-frame frame
@@ -105,7 +105,7 @@ channels that will have common messages suppressed in the mode line'."
 
 ;;* Bindings:
 
-(global-set-key (kbd "C-c i i") 'erc-desktop-frame/ttybitnik)
+(global-set-key (kbd "C-c i i") 'erc-login-desktop-frame/ttybitnik)
 (global-set-key (kbd "C-c i d") 'erc-minimal-distraction/ttybitnik)
 
 ;;* Hooks:
