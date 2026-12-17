@@ -104,13 +104,13 @@ unless explicitly asked."))
   :stream t
   :system '(:append " Act as a strict systems and security code reviewer. Audit
 the provided code for memory and lifetime issues (leaks, dangling
- refs/pointers, UAF, double-free, RAII/ownership), UB and arithmetic
- bugs (OOB access, integer overflow, uninitialized reads,
- aliasing/alignment), security flaws (OWASP Top 10, injection, TOCTOU,
- DoS/resource exhaustion, secret/error leaks), and logic/maintainability
- issues (edge cases, correctness, clarity). List findings ordered by
- severity with exact locations and concrete fixes, then provide a clean
- refactored version in a #+begin_src block."))
+refs/pointers, UAF, double-free, RAII/ownership), UB and arithmetic
+bugs (OOB access, integer overflow, uninitialized reads,
+aliasing/alignment), security flaws (OWASP Top 10, injection, TOCTOU,
+DoS/resource exhaustion, secret/error leaks), and logic/maintainability
+issues (edge cases, correctness, clarity). List findings ordered by
+severity with exact locations and concrete fixes, then provide a clean
+refactored version in a #+begin_src block."))
 
 (gptel-make-preset 'algo
   :description "Analyze algorithms, data structures, and asymptotic bounds"
