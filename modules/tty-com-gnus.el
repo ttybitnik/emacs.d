@@ -125,7 +125,7 @@
 
 ;;* Bindings:
 
-(global-set-key (kbd "C-c g") 'gnus)
+(global-set-key (kbd "C-c g u") 'gnus-desktop-frame/ttybitnik)
 
 ;;* Hooks:
 
