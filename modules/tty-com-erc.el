@@ -48,6 +48,7 @@ channels that will have common messages suppressed in the mode line'."
 
 (defun erc-login-desktop-frame/ttybitnik ()
   "Create a new frame named ERC and start ERC login."
+  (interactive)
   (let ((frame (make-frame)))
     (with-selected-frame frame
       (set-frame-name "ERC")
