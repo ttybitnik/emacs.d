@@ -146,58 +146,58 @@
 (space/ttybitnik
   :keymaps 'normal
   ;; C-
-  "u"   'universal-argument
-  "z"   'evil-emacs-state
-  "."   'embark-act
-  ","   'embark-dwim
-  "SPC" 'evil-buffer
+  "u"     'universal-argument
+  "z"     'evil-emacs-state
+  "."     'embark-act
+  ","     'embark-dwim
+  "SPC"   'evil-buffer
   ;; M-
-  "m"   'magit
-  "y"   'consult-yank-pop
-  "gf"  'consult-flymake
-  "go"  'consult-outline
-  "gi"  'consult-imenu
+  "m"     'magit
+  "y"     'consult-yank-pop
+  "gf"    'consult-flymake
+  "go"    'consult-outline
+  "gi"    'consult-imenu
   ;; C-c
-  "a"   'org-agenda
-  "c"   'org-capture
-  "t"   'org-attach
-  "d"   'dashboard-open
-  "gg"  'gnus-desktop-frame/ttybitnik
-  "hh"  'easy-hugo
-  "ii"  'erc-login-desktop-frame/ttybitnik
-  "ib"  'erc-track-switch-buffer
-  "id"  'erc-minimal-distraction/ttybitnik
-  "xj"  'org-clock-goto
-  "nf"  'org-roam-node-find
-  "nc"  'org-roam-capture
-  "nn"  'org-roam-buffer-toggle
-  "ls"  'org-store-link
-  "li"  'org-insert-link
-  "ll"  'org-insert-last-stored-link
+  "a"     'org-agenda
+  "c"     'org-capture
+  "t"     'org-attach
+  "d"     'dashboard-open
+  "gu"    'gnus-desktop-frame/ttybitnik
   "gg"    'gptel
   "gm"    'gptel-menu
   "g RET" 'gptel-send
+  "hh"    'easy-hugo
+  "ii"    'erc-login-desktop-frame/ttybitnik
+  "ib"    'erc-track-switch-buffer
+  "id"    'erc-minimal-distraction/ttybitnik
+  "xj"    'org-clock-goto
+  "nf"    'org-roam-node-find
+  "nc"    'org-roam-capture
+  "nn"    'org-roam-buffer-toggle
+  "ls"    'org-store-link
+  "li"    'org-insert-link
+  "ll"    'org-insert-last-stored-link
   ;; C-x
-  "s"   'save-buffer
-  "xs"  'save-some-buffers
-  "j"   'dired-jump
-  "b"   'consult-buffer
-  "k"   'kill-current-buffer
-  "e"   'eval-last-sexp
-  "pp"  'project-switch-project
-  "pc"  'project-compile
-  "pf"  'project-find-file
-  "pk"  'project-kill-buffers
-  "pb"  'consult-project-buffer ;; enhanced `project-switch-to-buffer'
-  "pd"  'project-display-buffer
+  "s"     'save-buffer
+  "xs"    'save-some-buffers
+  "j"     'dired-jump
+  "b"     'consult-buffer
+  "k"     'kill-current-buffer
+  "e"     'eval-last-sexp
+  "pp"    'project-switch-project
+  "pc"    'project-compile
+  "pf"    'project-find-file
+  "pk"    'project-kill-buffers
+  "pb"    'consult-project-buffer ;; enhanced `project-switch-to-buffer'
+  "pd"    'project-display-buffer
   ;; C-h
-  "hi"  'info
-  "ho"  'describe-symbol
-  "hv"  'describe-variable
-  "hf"  'describe-function
-  "hp"  'describe-package
-  "hw"  'where-is
-  "he"  'view-echo-area-messages
+  "hi"    'info
+  "ho"    'describe-symbol
+  "hv"    'describe-variable
+  "hf"    'describe-function
+  "hp"    'describe-package
+  "hw"    'where-is
+  "he"    'view-echo-area-messages
   "hn"    'view-emacs-news
   :keymaps 'visual
   "gr"    'gptel-rewrite)
