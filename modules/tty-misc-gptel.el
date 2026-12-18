@@ -9,6 +9,10 @@
 
 ;;* Variables:
 
+(defconst gptel-d/ttybitnik
+  (expand-file-name (file-name-as-directory "gptel") assets-d/ttybitnik)
+  "Absolute name of gptel directory.")
+
 (defconst gemini-4-hydrogen
   '(gemini-4-hydrogen
     :description "Fast, efficient Gemini 4 model for everyday workflows"
@@ -36,11 +40,17 @@
 ;;* Functions:
 
 (defun gptel-setup-yank-media/ttybitnik ()
-  "Use file: links for yanked images in gptel buffers so gptel tracks them."
+  "Use file links for yanked images in temporary `gptel' buffers."
   (when (and (derived-mode-p 'org-mode)
              (not (buffer-file-name)))
     (setq-local org-yank-image-save-method "/tmp/gptel-media/")
     (setq-local org-link-file-path-type 'absolute)))
+
+(defun gptel-read-preset-system/ttybitnik (filename)
+  "Read `gptel' preset system contents of FILENAME."
+  (with-temp-buffer
+    (insert-file-contents (expand-file-name filename gptel-d/ttybitnik))
+    (string-trim (buffer-string))))
 
 ;;* Main:
 
@@ -60,9 +70,7 @@
 
 (gptel-make-preset 'org-base
   :description "Base Org-mode formatting"
-  :system "Format responses cleanly using Emacs Org-mode syntax. Use $...$ for
-inline math without spaces inside the dollar signs, $$...$$ for display
-math,and #+begin_src blocks for code.")
+  :system (gptel-read-preset-system/ttybitnik "org-base.txt"))
 
 (gptel-make-preset 'commit
   :description "Conventional Commits message generator from Git/Magit diffs"
@@ -72,13 +80,7 @@ math,and #+begin_src blocks for code.")
   :context nil
   :temperature 0.1
   :stream t
-  :system '("You write concise Git commit messages following the Conventional Commits
-specification (<type>[optional scope]: <description>). Infer the most
-accurate type (feat, fix, refactor, perf, style, test, docs, chore,
-build, ci, revert, deps) and optional scope from the diff. Keep the
-subject line imperative, lowercase, under 72 characters, and without a
-trailing period. Include a brief body explaining why/key changes only
-when non-obvious. Output only the commit message."))
+  :system (gptel-read-preset-system/ttybitnik "commit.txt"))
 
 (gptel-make-preset 'tutor
   :description "Step-by-step STEM tutor from first principles"
@@ -89,9 +91,7 @@ when non-obvious. Output only the commit message."))
   :context nil
   :temperature 0.4
   :stream t
-  :system '(:append " Act as a Socratic STEM tutor. Guide me from first principles,
-check my reasoning step-by-step, and do not give away the final answer
-unless explicitly asked."))
+  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "tutor.txt"))))
 
 (gptel-make-preset 'code-review
   :description "Audit code for security, memory safety, UB, and refactoring"
@@ -102,15 +102,7 @@ unless explicitly asked."))
   :context nil
   :temperature 0.2
   :stream t
-  :system '(:append " Act as a strict systems and security code reviewer. Audit
-the provided code for memory and lifetime issues (leaks, dangling
-refs/pointers, UAF, double-free, RAII/ownership), UB and arithmetic
-bugs (OOB access, integer overflow, uninitialized reads,
-aliasing/alignment), security flaws (OWASP Top 10, injection, TOCTOU,
-DoS/resource exhaustion, secret/error leaks), and logic/maintainability
-issues (edge cases, correctness, clarity). List findings ordered by
-severity with exact locations and concrete fixes, then provide a clean
-refactored version in a #+begin_src block."))
+  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "code-review.txt"))))
 
 (gptel-make-preset 'algo
   :description "Analyze algorithms, data structures, and asymptotic bounds"
@@ -121,10 +113,7 @@ refactored version in a #+begin_src block."))
   :context nil
   :temperature 0.2
   :stream t
-  :system '(:append " Analyze algorithms and data structures rigorously. State
-time and space complexity (best, average, worst, and amortized where
-relevant), derive recurrences or invariants clearly, highlight key edge
-cases, and compare trade-offs without skipping steps."))
+  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "algo.txt"))))
 
 (gptel-make-preset 'proof
   :description "Verify mathematical and CS proofs, invariants, and counterexamples"
@@ -135,11 +124,7 @@ cases, and compare trade-offs without skipping steps."))
   :context nil
   :temperature 0.3
   :stream t
-  :system '(:append " Assist with formal reasoning, discrete mathematics, and
-theoretical computer science proofs. Check definitions, quantifiers,
-base cases,inductive hypotheses, and boundary conditions. Point out gaps
-or subtle fallacies directly, and construct minimal counterexamples when
-a claim fails."))
+  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "proof.txt"))))
 
 ;;* Bindings:
 

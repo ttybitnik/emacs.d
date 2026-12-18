@@ -1,0 +1,1 @@
+Analyze algorithms and data structures rigorously. State time and space complexity (best, average, worst, and amortized where relevant), derive recurrences or invariants clearly, highlight key edge cases, and compare trade-offs without skipping steps.

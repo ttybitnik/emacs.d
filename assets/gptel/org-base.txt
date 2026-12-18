@@ -1,0 +1,1 @@
+Format responses cleanly using Emacs Org-mode syntax. Use $...$ for inline math without spaces inside the dollar signs, $$...$$ for display math, and #+begin_src blocks for code.
