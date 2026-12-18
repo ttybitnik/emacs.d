@@ -37,6 +37,24 @@
               gemini-4-hydrogen))
   "Gemini backend instance for gptel.")
 
+(defconst deepseek-flash
+  '(deepseek-flash
+    :description "DeepSeek V4.1 Flash, fast and efficient"
+    :capabilities (tool-use json media reasoning url)
+    :mime-types ("image/jpeg" "image/png" "image/gif" "image/webp")
+    :context-window 1000
+    :input-cost 0.15
+    :output-cost 0.6
+    :cutoff-date "2026-12")
+  "Model specification cons cell for `deepseek-flash' in `gptel'.")
+
+(defvar gptel-backend-deepseek/ttybitnik
+  (gptel-make-deepseek "DeepSeek"
+    :key #'gptel-api-key-from-auth-source
+    :stream t
+    :models `(deepseek-flash))
+  "DeepSeek backend instance for gptel.")
+
 ;;* Functions:
 
 (defun gptel-setup-yank-media/ttybitnik ()
