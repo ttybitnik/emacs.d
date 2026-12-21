@@ -35,6 +35,10 @@
 
 ;;* Main:
 
+;; TODO: Remove after upstream solves it.
+;; See https://github.com/emacs-evil/evil/issues/1983#1
+(defvar evil-mode-buffers '())
+
 (when (require 'evil-collection nil t)
   (evil-collection-init))
 
