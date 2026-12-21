@@ -64,11 +64,24 @@
     (setq-local org-yank-image-save-method "/tmp/gptel-media/")
     (setq-local org-link-file-path-type 'absolute)))
 
-(defun gptel-read-preset-system/ttybitnik (filename)
-  "Read `gptel' preset system contents of FILENAME."
-  (with-temp-buffer
-    (insert-file-contents (expand-file-name filename gptel-d/ttybitnik))
-    (string-trim (buffer-string))))
+(defun gptel-read-preset-system/ttybitnik (filename &optional append-space)
+  "Read `gptel' preset system contents of FILENAME.
+When APPEND-SPACE is non-nil, prepend a single space."
+  (let* ((path (expand-file-name filename gptel-d/ttybitnik))
+         (text (with-temp-buffer
+                 (insert-file-contents path)
+                 (string-trim (buffer-string)))))
+    (if append-space
+        (concat " " text)
+      text)))
+
+(defmacro gptel-defsystem/ttybitnik (name &optional append-space filename)
+  "Define `gptel-system-NAME/ttybitnik' from `NAME.txt' or FILENAME."
+  (let ((file (or filename (format "%s.txt" name)))
+        (sym (intern (format "gptel-system-%s/ttybitnik" name))))
+    `(defconst ,sym
+       (gptel-read-preset-system/ttybitnik ,file ,append-space)
+       ,(format "System prompt loaded from `assets/%s'." file))))
 
 ;;* Main:
 
@@ -86,9 +99,16 @@
         (org-mode . "")
         (text-mode . "")))
 
+(gptel-defsystem/ttybitnik org-base)
+(gptel-defsystem/ttybitnik commit)
+(gptel-defsystem/ttybitnik tutor t)
+(gptel-defsystem/ttybitnik code-review t)
+(gptel-defsystem/ttybitnik algo t)
+(gptel-defsystem/ttybitnik proof t)
+
 (gptel-make-preset 'org-base
   :description "Base Org-mode formatting"
-  :system (gptel-read-preset-system/ttybitnik "org-base.txt"))
+  :system gptel-system-org-base/ttybitnik)
 
 (gptel-make-preset 'commit
   :description "Conventional Commits message generator from Git/Magit diffs"
@@ -98,7 +118,7 @@
   :context nil
   :temperature 0.1
   :stream t
-  :system (gptel-read-preset-system/ttybitnik "commit.txt"))
+  :system gptel-system-commit/ttybitnik)
 
 (gptel-make-preset 'tutor
   :description "Step-by-step STEM tutor from first principles"
@@ -109,7 +129,7 @@
   :context nil
   :temperature 0.4
   :stream t
-  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "tutor.txt"))))
+  :system `(:append ,gptel-system-tutor/ttybitnik))
 
 (gptel-make-preset 'code-review
   :description "Audit code for security, memory safety, UB, and refactoring"
@@ -120,7 +140,7 @@
   :context nil
   :temperature 0.2
   :stream t
-  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "code-review.txt"))))
+  :system `(:append ,gptel-system-code-review/ttybitnik))
 
 (gptel-make-preset 'algo
   :description "Analyze algorithms, data structures, and asymptotic bounds"
@@ -131,7 +151,7 @@
   :context nil
   :temperature 0.2
   :stream t
-  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "algo.txt"))))
+  :system `(:append ,gptel-system-algo/ttybitnik))
 
 (gptel-make-preset 'proof
   :description "Verify mathematical and CS proofs, invariants, and counterexamples"
@@ -142,7 +162,7 @@
   :context nil
   :temperature 0.3
   :stream t
-  :system `(:append ,(concat " " (gptel-read-preset-system/ttybitnik "proof.txt"))))
+  :system `(:append ,gptel-system-proof/ttybitnik))
 
 ;;* Bindings:
 
