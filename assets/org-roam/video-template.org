@@ -10,12 +10,17 @@
 * ${title}
 
 ${url}
-
+%(if (plist-get org-roam-capture--info :chapters)
+     (concat "\n"
+             (plist-get org-roam-capture--info :chapters)
+             "\n") "")
 * Notes
 
 * Resources
-%(if (y-or-n-p "Include transcription? ")
-"\n** Transcription\n\n#+begin_quote\n\n#+end_quote\n")
+%(if (plist-get org-roam-capture--info :transcript)
+     (concat "\n** Transcription\n\n#+begin_quote\n"
+             (plist-get org-roam-capture--info :transcript)
+             "\n#+end_quote\n")  "")
 * TODO ${title} [0/1]                                                  :video:
 
 [[id:${id}][${title}]]

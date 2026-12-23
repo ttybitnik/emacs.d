@@ -19,6 +19,12 @@
   (concat orpheusmx-d/ttybitnik (file-name-as-directory "org-roam"))
   "Absolute name of org-roam directory inside Orpheus.")
 
+(defconst org-roam-video--user-agent
+  (concat "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+          "AppleWebKit/537.36 (KHTML, like Gecko) "
+          "Chrome/120.0.0.0 Safari/537.36")
+  "User-Agent header for `org-roam-video-capture/ttybitnik'.")
+
 ;;* Functions:
 
 (defun roam-capture-helper (template)
@@ -28,31 +34,105 @@ It returns the absolute name from local templates in
   (expand-file-name
    template (concat assets-d/ttybitnik (file-name-as-directory "org-roam"))))
 
-(defun org-roam-capture-video-helper/ttybitnik (&optional socket-timeout)
+(defun org-roam-video--gethash (key table)
+  "Safely fetch KEY from TABLE if TABLE is a valid hash-table.
+Used by 'org-roam-video-capture/ttybitnik'."
+  (when (hash-table-p table)
+    (gethash key table)))
+
+(defun org-roam-video--fetch-json (url &optional json-file socket-timeout)
+  "Fetch metadata JSON hash-table for URL or read from JSON-FILE.
+Used by 'org-roam-video-capture/ttybitnik'. SOCKET-TIMEOUT defaults to
+20 seconds."
+  (message "Fetching metadata for %s..." (or json-file url))
+  (with-temp-buffer
+    (if json-file
+        (insert-file-contents json-file)
+      (let ((exit-code (call-process
+                        "yt-dlp" nil '(t nil) nil
+                        "--no-warnings"
+                        "--dump-json"
+                        "--socket-timeout" (number-to-string (or socket-timeout 20))
+                        "--sub-langs" "en"
+                        "--" url)))
+        (unless (zerop exit-code)
+          (error "Fetching failed with exit code %d" exit-code))))
+    (goto-char (point-min))
+    (json-parse-buffer :object-type 'hash-table
+                       :array-type 'list
+                       :null-object nil
+                       :false-object nil)))
+
+(defun org-roam-video--fetch-transcript (json)
+  "Fetch and clean the English transcript from metadata JSON hash-table.
+Used by 'org-roam-video-capture/ttybitnik'."
+  (when-let* ((subs (org-roam-video--gethash "requested_subtitles" json))
+              (sub-en (org-roam-video--gethash "en" subs))
+              (sub-url (and (hash-table-p sub-en)
+                            (org-roam-video--gethash "url" sub-en)))
+              (raw-text (with-temp-buffer
+                          (when (zerop (call-process
+                                        "curl" nil t nil
+                                        "-sL" "--fail" "--compressed"
+                                        "--proto" "=https"
+                                        "--proto-redir" "=https,http"
+                                        "--max-filesize" "10485760"
+                                        "--max-time" "30"
+                                        "--user-agent" org-roam-video--user-agent
+                                        "--" sub-url))
+                            (buffer-string))))
+              ((not (string-empty-p (string-trim raw-text))))
+              ((not (string-match-p "<html" (downcase raw-text)))))
+    (let* ((stripped  (replace-regexp-in-string
+                       "^[0-9]+$\\|^.*-->.*$\\|^WEBVTT.*$\\|^NOTE.*$"
+                       "" raw-text))
+           (flattened (replace-regexp-in-string "[ \t\n\r]+" " " stripped)))
+      (string-trim flattened))))
+
+(defun org-roam-video--extract-metadata (json &optional include-transcript)
+  "Extract capture metadata from JSON hash table.
+Used by `org-roam-video-capture/ttybitnik'.  If INCLUDE-TRANSCRIPT is
+non-nil, fetch and clean the transcript.  Returns a property list with
+keywords `:channel', `:title', `:chapters', and `:transcript'."
+  (let ((channel  (or (org-roam-video--gethash "uploader" json) ""))
+        (title    (or (org-roam-video--gethash "title" json) ""))
+        (chapters (when-let ((chapter-list (org-roam-video--gethash "chapters" json)))
+                    (mapconcat
+                     (lambda (chapter)
+                       (format "- %s" (or (org-roam-video--gethash "title" chapter) "")))
+                     chapter-list "\n")))
+        (transcript (when include-transcript
+                      (org-roam-video--fetch-transcript json))))
+    (list :channel    channel
+          :title      title
+          :chapters   chapters
+          :transcript transcript)))
+
+(defun org-roam-video-capture/ttybitnik (&optional json-file socket-timeout)
   "Capture a video into an `org-roam' node with auto-fetched metadata.
-SOCKET-TIMEOUT specifies fetching timeout in seconds, defaulting to 20."
-  (interactive)
-  (let* ((socket-timeout (or socket-timeout 20))
-         (url (read-string "Video URL: "))
-         (_ (message "Fetching metadata for %s..." url))
-         (json (let ((json-object-type 'hash-table)
-                     (json-array-type 'list)
-                     (json-key-type 'symbol))
-                 (json-read-from-string
-                  (shell-command-to-string
-                   (format (string-join '("yt-dlp" "--no-warnings" "--dump-json"
-                                          "--socket-timeout %d" "--" "%s") " ")
-                           socket-timeout (shell-quote-argument url))))))
-         (channel (gethash 'uploader json ""))
-         (title (gethash 'title json ""))
-         (possessive (if (string-suffix-p "s" channel t) "'" "'s"))
-         (title-default (format "%s%s %s" channel possessive title))
+If JSON-FILE is non-nil, read metadata from that file instead.
+SOCKET-TIMEOUT is the fetching timeout in seconds, defaulting to 20.
+Interactively, a prefix argument prompts for JSON-FILE."
+  (interactive (list (when current-prefix-arg
+                       (read-file-name "JSON file (debug): " nil nil t))
+                     nil))
+  (let* ((url             (read-string "Video URL: "))
+         (json            (org-roam-video--fetch-json url json-file socket-timeout))
+         (channel         (or (org-roam-video--gethash "uploader" json) ""))
+         (title           (or (org-roam-video--gethash "title" json) ""))
+         (possessive      (if (string-suffix-p "s" channel t) "'" "'s"))
+         (title-default   (format "%s%s %s" channel possessive title))
          (title-confirmed (read-string "Title: " title-default))
-         (slug (org-roam-node-slugify title-confirmed)))
+         (slug            (org-roam-node-slugify title-confirmed))
+         (incl-transcript (y-or-n-p "Include transcription? "))
+         (meta            (org-roam-video--extract-metadata json incl-transcript)))
     (org-roam-capture- :node (org-roam-node-create :title title-confirmed)
                        :templates org-roam-capture-templates
                        :keys "cv"
-                       :info `(:url ,url :slug ,slug))))
+                       :info `(:url ,url
+                                    :slug ,slug
+                                    :chapters ,(plist-get meta :chapters)
+                                    :transcript ,(plist-get meta :transcript)))))
 
 ;;* Main:
 ;; (setq orb-insert-interface 'helm-bibtex)
