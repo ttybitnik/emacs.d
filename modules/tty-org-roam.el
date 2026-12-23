@@ -28,6 +28,32 @@ It returns the absolute name from local templates in
   (expand-file-name
    template (concat assets-d/ttybitnik (file-name-as-directory "org-roam"))))
 
+(defun org-roam-capture-video-helper/ttybitnik (&optional socket-timeout)
+  "Capture a video into an `org-roam' node with auto-fetched metadata.
+SOCKET-TIMEOUT specifies fetching timeout in seconds, defaulting to 20."
+  (interactive)
+  (let* ((socket-timeout (or socket-timeout 20))
+         (url (read-string "Video URL: "))
+         (_ (message "Fetching metadata for %s..." url))
+         (json (let ((json-object-type 'hash-table)
+                     (json-array-type 'list)
+                     (json-key-type 'symbol))
+                 (json-read-from-string
+                  (shell-command-to-string
+                   (format (string-join '("yt-dlp" "--no-warnings" "--dump-json"
+                                          "--socket-timeout %d" "--" "%s") " ")
+                           socket-timeout (shell-quote-argument url))))))
+         (channel (gethash 'uploader json ""))
+         (title (gethash 'title json ""))
+         (possessive (if (string-suffix-p "s" channel t) "'" "'s"))
+         (title-default (format "%s%s %s" channel possessive title))
+         (title-confirmed (read-string "Title: " title-default))
+         (slug (org-roam-node-slugify title-confirmed)))
+    (org-roam-capture- :node (org-roam-node-create :title title-confirmed)
+                       :templates org-roam-capture-templates
+                       :keys "cv"
+                       :info `(:url ,url :slug ,slug))))
+
 ;;* Main:
 ;; (setq orb-insert-interface 'helm-bibtex)
 

@@ -8,6 +8,7 @@
 ;; (require 'tty-org-ref)
 
 (require 'org)
+(require 'org-protocol)
 (require 'notifications)
 (require-package 'org-ql)
 (require 'tty-org-auto-tangle)

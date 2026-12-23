@@ -9,7 +9,7 @@
 
 * ${title}
 
-%^{Video URL}
+${url}
 
 * Notes
 
