@@ -124,8 +124,8 @@ Interactively, a prefix argument prompts for JSON-FILE."
          (title-default   (format "%s%s %s" channel possessive title))
          (title-confirmed (read-string "Title: " title-default))
          (slug            (org-roam-node-slugify title-confirmed))
-         (incl-transcript (y-or-n-p "Include transcription? "))
-         (meta            (org-roam-video--extract-metadata json incl-transcript)))
+         (transcript-p    (y-or-n-p "Include transcription? "))
+         (meta            (org-roam-video--extract-metadata json transcript-p)))
     (org-roam-capture- :node (org-roam-node-create :title title-confirmed)
                        :templates org-roam-capture-templates
                        :keys "cv"
