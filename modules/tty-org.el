@@ -31,7 +31,7 @@ If non-nil, allow `org-anchor-update-heading/ttybitnik' to update
 CUSTOM_ID properties on save or interactively.")
 
 (defvar pomodoro--timers nil
-  "List of active timer objects for `pomodoro/ttybitnik'.")
+  "List of active timer objects for `pomodoro-start/ttybitnik'.")
 
 ;;* Functions:
 
@@ -106,7 +106,7 @@ Switch projects and subprojects from NEXT back to TODO"
             (setq has-subtask t))))
       (and is-a-task has-subtask))))
 
-(defun pomodoro/ttybitnik ()
+(defun pomodoro-start/ttybitnik ()
   "Start a custom pomodoro session.
 This function sets up a pomodoro timer for a session duration of 50 minutes
 followed by a break duration of 10 minutes.
@@ -119,7 +119,7 @@ during the break time.  Once the break time ends, an alarm sound is played using
 The recommended workflow is to add an `org-clock-in-hook' to run this function
 unless an `org-timer-countdown-timer' is already running.
 
-Otherwise, call it interactively with \\[pomodoro/ttybitnik]."
+Otherwise, call it interactively with \\[pomodoro-start/ttybitnik]."
   (interactive)
   (mapc #'cancel-timer pomodoro--timers)
   (setq pomodoro--timers nil)
@@ -477,7 +477,7 @@ Calls ORIG-FUN with ARGS."
           (org-agenda-remove-tags t)))))
 
 (unless config-reloaded-p/ttybitnik
-  (pomodoro/ttybitnik))
+  (pomodoro-start/ttybitnik))
 
 (setq org-preview-latex-default-process 'dvisvgm)
 (setq org-latex-prefer-user-labels t)
@@ -526,7 +526,7 @@ Calls ORIG-FUN with ARGS."
 
 (add-hook 'org-clock-in-hook (lambda ()
 			                   (unless org-timer-countdown-timer
-				                 (pomodoro/ttybitnik))))
+				                 (pomodoro-start/ttybitnik))))
 
 (add-hook 'org-clock-out-hook 'clock-in-parent-task/bh)
 
