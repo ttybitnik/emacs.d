@@ -106,6 +106,24 @@ Switch projects and subprojects from NEXT back to TODO"
             (setq has-subtask t))))
       (and is-a-task has-subtask))))
 
+(defun pomodoro--cleanup ()
+  "Cancel `pomodoro--timers' and stop any running `org-timer-countdown-timer'.
+Used by `pomodoro-start/ttybitnik' and `pomodoro-cancel/ttybitnik'."
+  (mapc #'cancel-timer pomodoro--timers)
+  (setq pomodoro--timers nil)
+  (when (bound-and-true-p org-timer-countdown-timer)
+    (org-timer-stop)))
+
+(defun pomodoro-cancel/ttybitnik ()
+  "Cancel a running `pomodoro-start/ttybitnik' session."
+  (interactive)
+  (when (or (bound-and-true-p org-timer-countdown-timer)
+            pomodoro--timers)
+    (pomodoro--cleanup)
+    (notifications-notify :title "Pomodoro 🍅"
+                          :body "Session canceled!" :urgency 'normal)
+    (message "Pomodoro. Session canceled!")))
+
 (defun pomodoro-start/ttybitnik ()
   "Start a custom pomodoro session.
 This function sets up a pomodoro timer for a session duration of 50 minutes
@@ -121,8 +139,7 @@ unless an `org-timer-countdown-timer' is already running.
 
 Otherwise, call it interactively with \\[pomodoro-start/ttybitnik]."
   (interactive)
-  (mapc #'cancel-timer pomodoro--timers)
-  (setq pomodoro--timers nil)
+  (pomodoro--cleanup)
   (let* ((session-duration 50)
          (session-break 10)
          (title "Pomodoro 🍅")
