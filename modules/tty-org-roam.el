@@ -96,7 +96,7 @@ non-nil, fetch and clean the transcript.  Returns a property list with
 keywords `:channel', `:title', `:chapters', and `:transcript'."
   (let ((channel  (or (org-roam-video--gethash "uploader" json) ""))
         (title    (or (org-roam-video--gethash "title" json) ""))
-        (chapters (when-let ((chapter-list (org-roam-video--gethash "chapters" json)))
+        (chapters (when-let* ((chapter-list (org-roam-video--gethash "chapters" json)))
                     (mapconcat
                      (lambda (chapter)
                        (format "- %s" (or (org-roam-video--gethash "title" chapter) "")))
