@@ -30,6 +30,9 @@
 If non-nil, allow `org-anchor-update-heading/ttybitnik' to update
 CUSTOM_ID properties on save or interactively.")
 
+(defvar pomodoro--timers nil
+  "List of active timer objects for `pomodoro/ttybitnik'.")
+
 ;;* Functions:
 
 (defun org-capture-helper (template)
@@ -118,38 +121,41 @@ unless an `org-timer-countdown-timer' is already running.
 
 Otherwise, call it interactively with \\[pomodoro/ttybitnik]."
   (interactive)
+  (mapc #'cancel-timer pomodoro--timers)
+  (setq pomodoro--timers nil)
   (let* ((session-duration 50)
          (session-break 10)
-         (title-message "Pomodoro 🍅")
-         (duration-message (format "Timer: %d minutes" session-duration))
-         (break-message (format "Break: %d minutes" session-break))
-	     (over-message "Break time is up!"))
-    (notifications-notify
-     :title title-message
-     :body duration-message
-     :urgency 'normal)
+         (title "Pomodoro 🍅")
+         (duration-msg (format "Timer: %d minutes" session-duration))
+         (break-msg (format "Break: %d minutes" session-break))
+         (over-msg "Break time is up!")
+         (alarm-sound "/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga")
+         (lock-cmd "swaylock"))
+    (notifications-notify :title title :body duration-msg :urgency 'normal)
     (org-timer-set-timer session-duration)
-    (run-with-timer (+ (* session-duration 60) 1) nil
-                    (lambda ()
-                      (notifications-notify
-                       :title title-message
-                       :body break-message
-                       :urgency 'critical)
-                      (org-timer-set-timer session-break)
-                      (message "Pomodoro. %s" break-message)
-                      (org-capture nil "t")
-                      (insert "Pomodoro break 🍅")))
-    (run-with-timer (* (+ session-duration session-break) 60) nil
-		            (lambda ()
-		              (notifications-notify
-		               :title title-message
-		               :body over-message
-		               :urgency 'normal)
-                      (message "Pomodoro. %s" over-message)
-		              (call-process-shell-command
-		               "paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"
-		               nil 0)))
-    (message "Pomodoro. %s" duration-message)))
+    (message "Pomodoro. %s" duration-msg)
+    (push (run-with-timer
+           (+ (* session-duration 60) 1) nil
+           (lambda ()
+             (notifications-notify :title title :body break-msg :urgency 'critical)
+             (org-timer-set-timer session-break)
+             (message "Pomodoro. %s" break-msg)
+             (org-capture nil "t")
+             (when (bound-and-true-p org-capture-mode)
+               (insert "Pomodoro break 🍅"))
+             (when (executable-find lock-cmd)
+               (call-process-shell-command lock-cmd nil 0))))
+          pomodoro--timers)
+    (push (run-with-timer
+           (* (+ session-duration session-break) 60) nil
+           (lambda ()
+             (notifications-notify :title title :body over-msg :urgency 'normal)
+             (message "Pomodoro. %s" over-msg)
+             (when (file-exists-p alarm-sound)
+               (call-process-shell-command
+                (concat "paplay " (shell-quote-argument alarm-sound))
+                nil 0))))
+          pomodoro--timers)))
 
 (defun org-agenda-binding-next/ttybitnik ()
   "Set quality of life next item movement/binding for `org-agenda'."
